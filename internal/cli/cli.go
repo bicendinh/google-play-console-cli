@@ -78,7 +78,7 @@ func New(out, errOut io.Writer, factory Factory) (*cobra.Command, *App) {
 	root.RunE = a.run(func(ctx context.Context, c *cobra.Command, args []string) (model.Result, error) {
 		return a.schema(root), nil
 	})
-	root.AddCommand(a.auth(), a.configuration(), a.doctor(), a.apps(), a.releases(), a.rollout(), a.stats(), a.vitals(), a.listings(), a.catalog("subscriptions"), a.catalog("products"))
+	root.AddCommand(a.auth(), a.configuration(), a.doctor(), a.apps(), a.releases(), a.rollout(), a.stats(), a.vitals(), a.listings(), a.catalog("subscriptions"), a.catalog("products"), a.reviews())
 	root.AddCommand(&cobra.Command{Use: "version", Short: "Show CLI version", Args: exact(0), RunE: a.run(func(context.Context, *cobra.Command, []string) (model.Result, error) {
 		return model.Result{Data: map[string]string{"version": Version}}, nil
 	})})

@@ -16,7 +16,8 @@ does not provide shared credentials, collect keys or proxy developer accounts.
 4. In Play Console > Users and permissions, invite the service account email.
    Grant access to the apps you want to manage. Give read-only app information
    access for vitals and the release permission appropriate to your test or
-   production track. Publishing rights are separate from read access.
+   production track. Publishing rights are separate from read access. Grant
+   **Reply to reviews** to use `reviews reply`.
 5. In Play Console > Manage account > Play apps reports, select Copy Cloud Storage URI for your
    account. Configure the bucket name with `config set reports-bucket`. Do not
    derive it from the developer ID or a Cloud project name. Report access is

@@ -123,6 +123,19 @@ default window of the previous seven complete days in `America/Los_Angeles`.
 Day labels from exported reports are preserved. Vitals queries use Google's
 daily aggregation timezone. See [data definitions and freshness](docs/metrics.md).
 
+## Read and answer reviews
+
+```sh
+playops reviews list --unanswered --stars 1,2
+playops reviews stats
+playops reviews reply --review-id REVIEW_ID --text "Thanks, fixed in 1.2.1." --confirm
+playops reviews reply --review-id REVIEW_ID --text-file reply.txt --edit --confirm
+```
+
+Replies are public and `--edit` overwrites the existing one. Google only returns
+reviews from about the last seven days, so `reviews stats` is not the overall
+store rating. See [user reviews](docs/reviews.md).
+
 ## AI and CI
 
 - Run `playops schema` to discover commands, flags, defaults and exit codes.
@@ -150,8 +163,8 @@ for arm64 and amd64, creates archives with SHA-256 checksums, and publishes a
 GitHub Release when a maintainer pushes a `v*` tag. Nothing is uploaded to
 Google Play by this repository's CI or release workflow.
 
-Reviews, catalog mutations, browser OAuth, MCP, automatic rollout monitoring and
-app build/signing remain out of scope. Deep local preflight optionally requires
+Catalog mutations, browser OAuth, MCP, automatic rollout monitoring and app
+build/signing remain out of scope. Deep local preflight optionally requires
 Java/bundletool/jarsigner; metadata and signer fingerprints are read in Go.
 Missing optional checks are reported, not silently passed.
 

@@ -25,7 +25,7 @@ be added. Google-provided resource fields and enums may evolve upstream.
 | 1 | Unexpected local failure | `INTERNAL_ERROR` |
 | 2 | Invalid input, report format or Google validation rejection | `INVALID_ARGUMENT`, `REPORT_FORMAT`, `GOOGLE_REJECTED` |
 | 3 | Authentication, permissions or failed doctor | `AUTH_CONFIGURATION`, `AUTH_PERMISSION`, `DOCTOR_FAILED` |
-| 4 | State conflict or uncertain commit | `CONFLICT`, `COMMIT_OUTCOME_UNKNOWN` |
+| 4 | State conflict or uncertain commit | `CONFLICT`, `COMMIT_OUTCOME_UNKNOWN`, `REPLY_OUTCOME_UNKNOWN` |
 | 5 | Network, quota or service failure | `NETWORK_ERROR`, `SERVICE_UNAVAILABLE`, `PAGINATION_ERROR` |
 
 `retryable` may be true for a transient **read** failure. Release write failures

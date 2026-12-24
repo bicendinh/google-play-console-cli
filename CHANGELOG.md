@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Add `reviews list`, `get` and `stats` to read recent user reviews, filter by
+  stars, version or missing reply, and summarize their star ratings.
+- Add `reviews reply` to publish a developer reply, or overwrite one with explicit
+  `--edit`; report `REPLY_OUTCOME_UNKNOWN` when Google may have applied it.
+
 ## v0.3.3
 
 - Try an original-size Google image URL candidate when preview bytes do not match

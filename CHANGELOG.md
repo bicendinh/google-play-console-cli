@@ -6,6 +6,10 @@
   stars, version or missing reply, and summarize their star ratings.
 - Add `reviews reply` to publish a developer reply, or overwrite one with explicit
   `--edit`; report `REPLY_OUTCOME_UNKNOWN` when Google may have applied it.
+- Fail with `REPORTS_BUCKET_NOT_FOUND` when `stats` targets a missing bucket
+  instead of reporting `not_available` with exit 0.
+- Reject unknown nested commands such as `reviews foo` with exit 2 instead of
+  printing help with exit 0.
 
 ## v0.3.3
 

@@ -83,7 +83,27 @@ func New(out, errOut io.Writer, factory Factory) (*cobra.Command, *App) {
 		return model.Result{Data: map[string]string{"version": Version}}, nil
 	})})
 	root.AddCommand(&cobra.Command{Use: "schema", Short: "Describe commands, flags, output and exit codes as JSON", Args: exact(0), RunE: a.run(func(context.Context, *cobra.Command, []string) (model.Result, error) { return a.schema(root), nil })})
+	for _, child := range root.Commands() {
+		rejectUnknownSubcommands(child)
+	}
 	return root, a
+}
+
+// Cobra prints help and succeeds for an unknown nested command. Fail instead,
+// so scripts cannot mistake a typo for a completed operation.
+func rejectUnknownSubcommands(c *cobra.Command) {
+	if !c.HasSubCommands() {
+		return
+	}
+	c.RunE = func(c *cobra.Command, args []string) error {
+		if len(args) > 0 {
+			return fault.Input("unknown command %q for %q", args[0], c.CommandPath())
+		}
+		return c.Help()
+	}
+	for _, child := range c.Commands() {
+		rejectUnknownSubcommands(child)
+	}
 }
 func exact(n int) func(*cobra.Command, []string) error {
 	return func(c *cobra.Command, args []string) error {
@@ -269,7 +289,8 @@ func (a *App) schema(root *cobra.Command) model.Result {
 		if c.Hidden {
 			return
 		}
-		if c.Runnable() {
+		// Command groups only run to print help or reject unknown subcommands.
+		if c.Runnable() && (c == root || !c.HasSubCommands()) {
 			entry := command{Command: c.CommandPath(), Description: c.Short, Flags: []flag{}}
 			seen := map[string]bool{}
 			visit := func(f *pflag.Flag) {

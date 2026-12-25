@@ -12,6 +12,7 @@ import (
 	"golang.org/x/text/encoding/unicode"
 	"golang.org/x/text/transform"
 
+	"playops/internal/fault"
 	"playops/internal/metrics"
 	"playops/internal/model"
 	"playops/internal/testutil"
@@ -145,6 +146,31 @@ func TestDateRangeAcrossDST(t *testing.T) {
 	for _, dates := range [][2]string{{"2026-11-02", ""}, {"2026-11-02", "2026-11-01"}, {"bad", "date"}} {
 		if _, err = model.DateRange(dates[0], dates[1], "America/Los_Angeles", now); err == nil {
 			t.Fatal("bad range accepted")
+		}
+	}
+}
+
+func TestStatsRejectsUnavailableBucket(t *testing.T) {
+	for _, tc := range []struct {
+		status int
+		code   string
+		exit   int
+	}{{404, "REPORTS_BUCKET_NOT_FOUND", 2}, {403, "AUTH_PERMISSION", 3}} {
+		client := testutil.Google(t, func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", "application/json")
+			status := 404
+			if strings.HasSuffix(r.URL.Path, "/o") {
+				status = tc.status
+			}
+			w.WriteHeader(status)
+			fmt.Fprintf(w, `{"error":{"code":%d,"message":"unavailable"}}`, status)
+		})
+		_, err := (metrics.Service{Reports: client}).Stats(context.Background(), "com.example.app", "missing", "installs", "country", model.Period{From: "2026-11-01", To: "2026-11-02"})
+		if err == nil {
+			t.Fatalf("status %d: unavailable bucket reported as missing data", tc.status)
+		}
+		if e := fault.From(err); e.Code != tc.code || e.Exit != tc.exit {
+			t.Fatalf("status %d: %+v", tc.status, e)
 		}
 	}
 }

@@ -23,6 +23,7 @@ import (
 
 type ReportAPI interface {
 	Report(context.Context, string, string) (io.ReadCloser, string, error)
+	CheckReports(context.Context, string, string) error
 }
 type ReportingAPI interface {
 	AppsPage(context.Context, string) ([]*rep.GooglePlayDeveloperReportingV1beta1App, string, error)
@@ -105,6 +106,16 @@ func (s Service) Stats(ctx context.Context, app, bucket, kind, dimension string,
 		rows = append(rows, parsed...)
 		objects = append(objects, map[string]string{"object": object, "updatedAt": updated})
 		month = month.AddDate(0, 1, 0)
+	}
+	if len(objects) == 0 {
+		// Cloud Storage answers 404 for both a missing object and a missing bucket.
+		if err := s.Reports.CheckReports(ctx, bucket, app); err != nil {
+			var api *gapi.Error
+			if errors.As(err, &api) && api.Code == 404 {
+				return model.Result{}, fault.New("REPORTS_BUCKET_NOT_FOUND", "Reports bucket does not exist; copy the Cloud Storage URI from Play Console > Manage account > Play apps reports", 2)
+			}
+			return model.Result{}, err
+		}
 	}
 	sort.SliceStable(rows, func(i, j int) bool {
 		if rows[i].Date != rows[j].Date {

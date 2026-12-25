@@ -69,7 +69,8 @@ it does not establish a zero crash rate.
 - `availableThrough`: latest exported row date in the requested statistics
   window, or the Reporting API's latest available daily date for vitals.
 - `objects`: downloaded CSV object paths and their modification timestamps.
-- `missingObjects`: expected monthly files which returned 404.
+- `missingObjects`: expected monthly files which returned 404. When none is found,
+  the bucket is checked too; a missing one fails with `REPORTS_BUCKET_NOT_FOUND`.
 - `freshnessInfo`: original Reporting API freshness response, when applicable.
 - `dataStatus`: `available`, `partial`, `no_data`, or `not_available`.
 

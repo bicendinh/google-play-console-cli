@@ -5,12 +5,15 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 	"os"
 	"path/filepath"
 	"runtime"
 	"strings"
 	"testing"
+
+	"github.com/spf13/cobra"
 
 	"playops/internal/config"
 	"playops/internal/googleapi"
@@ -158,5 +161,40 @@ func TestRolloutInspectionRequiresConsent(t *testing.T) {
 	code, e, _ := invoke(t, path, offline(t), "rollout", "get", "--track", "production", "--app", "com.example.app")
 	if code != 2 || e.Error == nil {
 		t.Fatalf("temporary edit requires explicit consent: %+v", e)
+	}
+}
+
+func TestUnknownSubcommandsFail(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "config.json")
+	root, _ := New(io.Discard, io.Discard, offline(t))
+	groups := 0
+	var walk func(*cobra.Command)
+	walk = func(c *cobra.Command) {
+		for _, child := range c.Commands() {
+			walk(child)
+		}
+		if c == root || !c.HasSubCommands() {
+			return
+		}
+		groups++
+		args := strings.Fields(c.CommandPath())[1:]
+		code, e, _ := invoke(t, path, offline(t), append(args, "missing-command")...)
+		if code != 2 || e.Error == nil || e.Error.Code != "INVALID_ARGUMENT" {
+			t.Errorf("%s: %d %+v", c.CommandPath(), code, e)
+		}
+		var out bytes.Buffer
+		if code := Execute(context.Background(), args, &out, io.Discard, offline(t)); code != 0 || !strings.Contains(out.String(), "Available Commands") {
+			t.Errorf("%s without arguments must print help: %d", c.CommandPath(), code)
+		}
+	}
+	walk(root)
+	if groups < 10 {
+		t.Fatalf("only %d groups checked", groups)
+	}
+	_, e, _ := invoke(t, path, offline(t), "schema")
+	for _, entry := range e.Data.(map[string]any)["commands"].([]any) {
+		if entry.(map[string]any)["command"] == "playops reviews" {
+			t.Fatal("schema must list only executable commands")
+		}
 	}
 }
